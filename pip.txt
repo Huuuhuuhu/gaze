@@ -1,0 +1,5 @@
+Python 3.10.0
+CUDA 12.6
+pip install scipy tqdm streamlit dlib（需要安装cmake） scikit-learn matplotlib opencv-python einops
+pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126
+如需设置代理则为：pip3 install torch torchvision torchaudio --proxy http://127.0.0.1:代理端口 --index-url https://download.pytorch.org/whl/cu126

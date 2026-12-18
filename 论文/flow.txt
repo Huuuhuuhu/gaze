@@ -1,0 +1,50 @@
+flowchart LR
+    %% 应用入口
+    Start([用户启动应用]) --> MainApp[主界面<br/>app.py]
+    
+    %% 模型选择
+    MainApp --> ModelSelect[选择模型类型<br/>- Simple CNN<br/>- Single Eye CNN<br/>- MobileViT Eye]
+    
+    %% 功能选择
+    ModelSelect --> FunctionChoice{功能选择}
+    FunctionChoice --> |校准| Calibration[九点校准<br/>point.py]
+    FunctionChoice --> |实时追踪| Realtime[实时眼动追踪<br/>realtime.py]
+    
+    %% 校准流程
+    Calibration --> CalibProcess[校准流程<br/>1. 采集9个点的眼部数据<br/>2. 建立映射关系<br/>3. 保存校准参数]
+    CalibProcess --> CalibData[(校准数据<br/>JSON文件)]
+    
+    %% 实时追踪流程
+    Realtime --> CheckCalib{检查校准状态}
+    CheckCalib --> |未校准| Calibration
+    CheckCalib --> |已校准| RealtimeProcess[实时处理<br/>1. 视频采集<br/>2. 眼部检测<br/>3. 视线预测<br/>4. 坐标映射]
+    
+    CalibData --> RealtimeProcess
+    RealtimeProcess --> Display[显示结果<br/>屏幕坐标]
+    
+    %% 共享模块
+    subgraph SharedModule [共享模块 shared.py]
+        Functions[核心功能<br/>- 人脸检测<br/>- 眼部提取<br/>- 模型预测<br/>- 图像预处理]
+    end
+    
+    %% 模型存储
+    subgraph Storage [数据存储]
+        Models[(模型文件<br/>.pth文件)]
+        Landmark[(特征点模型<br/>shape_predictor)]
+    end
+    
+    CalibProcess -.-> Functions
+    RealtimeProcess -.-> Functions
+    Functions -.-> Models
+    Functions -.-> Landmark
+    
+    %% 样式定义
+    classDef appClass fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    classDef processClass fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef storageClass fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
+    classDef moduleClass fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    
+    class MainApp,Calibration,Realtime appClass
+    class CalibProcess,RealtimeProcess,Display processClass
+    class CalibData,Models,Landmark storageClass
+    class Functions moduleClass
